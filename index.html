@@ -16,9 +16,15 @@
 .amount-words{margin-top:5px;min-height:18px;color:#527087;font-size:12px;line-height:1.8;font-weight:500;direction:rtl;text-align:right}
 .amount-words:empty{display:none}
 </style>
+<style>
+.install-panel{max-width:1100px;margin:12px auto;padding:12px 16px;border:1px solid #d7e2ee;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 4px 16px #142d4e0d}
+.install-panel[hidden]{display:none!important}.install-copy{display:flex;flex-direction:column;gap:4px}.install-copy b{color:#142d4e}.install-copy span{font-size:12px;color:#60758a;line-height:1.7}
+@media(max-width:600px){.install-panel{margin:10px 12px;align-items:stretch;flex-direction:column}.install-panel .btn{width:100%}}
+</style>
 </head>
 <body>
 <header><h1>سامانه مدیریت صندوق قرض‌الحسنه</h1><p>نسخه ۷ · مدیریت چندصندوقی، سهم‌ها، اقساط، وام و گردش مالی</p></header>
+<div id="installPanel" class="install-panel" hidden><div class="install-copy"><b>نصب برنامه روی گوشی</b><span id="installHint">برای افزودن آیکون صندوق به صفحه اصلی، دکمه نصب را بزنید.</span></div><button id="installAppBtn" class="btn primary" type="button">نصب برنامه</button></div>
 <div class="layout">
 <div class="notice">اطلاعات این نسخه به‌صورت محلی در همین مرورگر ذخیره می‌شود. برای استفاده مشترک و همگام‌سازی چند گوشی، در مرحله‌ای جداگانه باید سرور مشترک راه‌اندازی شود. قبل از حذف داده‌های مرورگر، پشتیبان JSON بگیرید.</div>
 <nav class="tabs no-print">
@@ -156,6 +162,43 @@ initDates();renderAll();
  function setup(){amountFieldIds.forEach(id=>{const input=document.getElementById(id);if(!input)return;let out=document.getElementById(id+'Words');if(!out){out=document.createElement('div');out.id=id+'Words';out.className='amount-words';out.setAttribute('aria-live','polite');input.insertAdjacentElement('afterend',out);}input.addEventListener('input',()=>refresh(id));input.addEventListener('change',()=>refresh(id));refresh(id);});}
  window.refreshAmountWords=refresh;
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
+})();
+</script>
+<script>
+(function(){
+ let deferredInstallPrompt=null;
+ const panel=document.getElementById('installPanel');
+ const button=document.getElementById('installAppBtn');
+ const hint=document.getElementById('installHint');
+ if(!panel||!button)return;
+ const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ if(isStandalone()){panel.hidden=true;return;}
+ panel.hidden=false;
+ window.addEventListener('beforeinstallprompt',event=>{
+   event.preventDefault();
+   deferredInstallPrompt=event;
+   hint.textContent='برای نصب و اضافه شدن آیکون به صفحه گوشی، دکمه زیر را بزنید.';
+   button.textContent='نصب برنامه';
+ });
+ button.addEventListener('click',async()=>{
+   if(deferredInstallPrompt){
+     deferredInstallPrompt.prompt();
+     const choice=await deferredInstallPrompt.userChoice;
+     deferredInstallPrompt=null;
+     if(choice&&choice.outcome==='accepted'){
+       hint.textContent='درخواست نصب تأیید شد؛ در حال اضافه شدن برنامه…';
+       button.disabled=true;
+     }else{
+       hint.textContent='نصب انجام نشد. هر زمان خواستید دوباره دکمه نصب را بزنید.';
+     }
+     return;
+   }
+   hint.textContent='در Chrome: منوی سه‌نقطه را باز کنید و گزینه «Install app» یا «افزودن به صفحه اصلی» را انتخاب کنید. اگر این گزینه نیست، صفحه را با Chrome باز کنید و کمی صبر کنید.';
+ });
+ window.addEventListener('appinstalled',()=>{
+   hint.textContent='برنامه با موفقیت نصب شد.';
+   panel.hidden=true;
+ });
 })();
 </script>
 </body></html>
