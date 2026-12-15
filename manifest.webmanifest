@@ -1,0 +1,15 @@
+{
+  "name": "مدیریت صندوق قرض‌الحسنه",
+  "short_name": "صندوق",
+  "description": "سامانه مدیریت صندوق‌های قرض‌الحسنه، اعضا، سهم‌ها، اقساط و وام‌ها",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#142d4e",
+  "icons": [
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
