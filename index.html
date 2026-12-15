@@ -141,4 +141,21 @@ function pickCal(day){let ids=calGroups[calState.key];$(ids[0]).value=day;$(ids[
 function initDates(){setupAllDateSelects();let j=currentJ();[['fDay','fMonth','fYear'],['mDay','mMonth','mYear'],['payDay','payMonth','payYear'],['applyDay','applyMonth','applyYear'],['loanDay','loanMonth','loanYear'],['xDay','xMonth','xYear']].forEach(ids=>{if(!$(ids[0]).value){$(ids[0]).value=j.day;$(ids[1]).value=j.month;$(ids[2]).value=j.year}});$('rFromD').value=1;$('rFromM').value=j.month;$('rFromY').value=j.year;$('rToD').value=j.day;$('rToM').value=j.month;$('rToY').value=j.year;$('ledgerMonth').value=j.month;$('ledgerYear').value=j.year; $('ledgerMonth').value=String(j.month)}
 $('loanTurn').addEventListener('input',renderLoans);$('loanFund').addEventListener('change',renderLoans);$('loanPerson').addEventListener('change',()=>{let m=membershipFor($('loanFund').value,$('loanPerson').value);$('loanShareNo').max=m?.shares||1});
 initDates();renderAll();
-</script></body></html>
+</script>
+<script>
+(function(){
+ const amountFieldIds=['fInstallment','fLoanPreview','peopleMinPaid','payValue','xAmount'];
+ const ones=['','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه'];
+ const teens=['ده','یازده','دوازده','سیزده','چهارده','پانزده','شانزده','هفده','هجده','نوزده'];
+ const tens=['','','بیست','سی','چهل','پنجاه','شصت','هفتاد','هشتاد','نود'];
+ const hundreds=['','یکصد','دویست','سیصد','چهارصد','پانصد','ششصد','هفتصد','هشتصد','نهصد'];
+ const scales=['','هزار','میلیون','میلیارد','تریلیون','کوادریلیون'];
+ function under1000(n){const a=[],h=Math.floor(n/100),r=n%100;if(h)a.push(hundreds[h]);if(r>=10&&r<20)a.push(teens[r-10]);else{const t=Math.floor(r/10),u=r%10;if(t)a.push(tens[t]);if(u)a.push(ones[u]);}return a.join(' و ');}
+ function toWords(value){let raw=String(value??'').trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٬,\s]/g,'');if(!raw||!/^\d+$/.test(raw))return '';let n;try{n=BigInt(raw)}catch(e){return ''}if(n===0n)return 'صفر تومان';const parts=[];let i=0;while(n>0n&&i<scales.length){const chunk=Number(n%1000n);if(chunk){let part=under1000(chunk);if(scales[i])part+=' '+scales[i];parts.unshift(part)}n/=1000n;i++;}if(n>0n)return 'مبلغ بیش از محدودهٔ قابل نمایش';return parts.join(' و ')+' تومان';}
+ function refresh(id){const input=document.getElementById(id),out=document.getElementById(id+'Words');if(input&&out)out.textContent=toWords(input.value);}
+ function setup(){amountFieldIds.forEach(id=>{const input=document.getElementById(id);if(!input)return;let out=document.getElementById(id+'Words');if(!out){out=document.createElement('div');out.id=id+'Words';out.className='amount-words';out.setAttribute('aria-live','polite');input.insertAdjacentElement('afterend',out);}input.addEventListener('input',()=>refresh(id));input.addEventListener('change',()=>refresh(id));refresh(id);});}
+ window.refreshAmountWords=refresh;
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
+})();
+</script>
+</body></html>
