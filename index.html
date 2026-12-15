@@ -11,7 +11,12 @@
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.tab{flex:1 1 28%;font-size:11px;padding:9px 7px}.layout{margin:14px auto}}
 @media(max-width:560px){header h1{font-size:18px}.formgrid,.filters{grid-template-columns:1fr}.grid{gap:9px}.card{padding:13px}.metric strong{font-size:19px}.box{padding:13px}.actions .btn{flex:1 1 auto}}
 @media print{header,.tabs,.actions,.no-print{display:none!important}body{background:#fff}.layout{max-width:none;margin:0;padding:0}.panel{display:block!important}.box,.card{box-shadow:none;break-inside:avoid}.tablewrap{overflow:visible}table{min-width:0;font-size:10px}th,td{white-space:normal;padding:6px}}
-</style></head>
+</style>
+<style>
+.amount-words{margin-top:5px;min-height:18px;color:#527087;font-size:12px;line-height:1.8;font-weight:500;direction:rtl;text-align:right}
+.amount-words:empty{display:none}
+</style>
+</head>
 <body>
 <header><h1>سامانه مدیریت صندوق قرض‌الحسنه</h1><p>نسخه ۷ · مدیریت چندصندوقی، سهم‌ها، اقساط، وام و گردش مالی</p></header>
 <div class="layout">
@@ -82,7 +87,7 @@ function ledgerFor(m,uptoMonth,uptoYear){let f=db.funds.find(x=>x.id===m.fundId)
 function currentJ(){let p=new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());return {year:+p.find(x=>x.type==='year').value,month:+p.find(x=>x.type==='month').value,day:+p.find(x=>x.type==='day').value}}
 function recordAudit(text){db.audit.push({id:uid(),at:new Date().toISOString(),text})}
 function tab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id))}document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
-$('fShares').addEventListener('input',updateLoanPreview);$('fInstallment').addEventListener('input',updateLoanPreview);function updateLoanPreview(){$('fLoanPreview').value=(Number($('fShares').value||0)*Number($('fInstallment').value||0)).toLocaleString('en-US')}
+$('fShares').addEventListener('input',updateLoanPreview);$('fInstallment').addEventListener('input',updateLoanPreview);function updateLoanPreview(){$('fLoanPreview').value=(Number($('fShares').value||0)*Number($('fInstallment').value||0)).toLocaleString('en-US');if(window.refreshAmountWords)window.refreshAmountWords('fLoanPreview')}
 function createFund(){let name=$('fName').value.trim(),shares=+$('fShares').value,installment=+$('fInstallment').value,day=+$('fDay').value,month=+$('fMonth').value,year=+$('fYear').value;if(!name||!Number.isInteger(shares)||shares<1||installment<=0||!validDate(day,month,year)){alert('نام، تعداد سهم، قسط پایه و تاریخ شمسی معتبر را وارد کنید.');return}let f={id:uid(),name,shareCount:shares,installment,startDay:day,startMonth:month,startYear:year,createdAt:new Date().toISOString()};db.funds.push(f);db.active=f.id;recordAudit('ایجاد صندوق «'+name+'» با ظرفیت '+shares+' سهم');['fName','fShares','fInstallment','fDay','fMonth','fYear'].forEach(id=>$(id).value='');updateLoanPreview();save()}
 function setActiveFund(id){db.active=id;save()}
 function deleteFund(id){let f=db.funds.find(x=>x.id===id);if(!f)return;if(!confirm('صندوق «'+f.name+'» و تمام عضویت‌ها و اطلاعات مالی وابسته به آن حذف شود؟ پرونده اصلی اعضا و اطلاعات آن‌ها در صندوق‌های دیگر باقی می‌ماند. این عملیات برگشت‌پذیر نیست؛ ابتدا پشتیبان بگیرید.'))return;db.funds=db.funds.filter(x=>x.id!==id);db.memberships=db.memberships.filter(x=>x.fundId!==id);db.payments=db.payments.filter(x=>x.fundId!==id);db.loans=db.loans.filter(x=>x.fundId!==id);db.transactions=db.transactions.filter(x=>x.fundId!==id);if(db.active===id)db.active=db.funds[0]?.id||null;recordAudit('حذف کامل صندوق «'+f.name+'» و داده‌های وابسته؛ پرونده اصلی اعضا حفظ شد.');save()}
